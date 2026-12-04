@@ -1,29 +1,30 @@
-commit: 0f898b5514aef71edd11fefb277cc29abbcad72a
+commit: af21dc4ab6a4c4ee1e10f35374ae2c91a1a58fdd
 job_status: success
 emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc
 runner: Linux x86_64, python:3.11-slim + numpy 2.2.0
---- defective run ---
-Traceback (most recent call last):
-  File "/tests/grade.py", line 76, in <module>
-    main()
-  File "/tests/grade.py", line 54, in main
+--- injected defect (expect FAIL) ---
     compare("mean", candidate["mean"], reference["mean"])
   File "/tests/grade.py", line 44, in compare
     raise AssertionError(
 AssertionError: mean: got [0.49361595062443997, -0.9937336968834206, 2.0059266088851366] expected [0.5039257489284995, -0.993947277668943, 1.992645425669878] (max rel diff 2.046e-02)
 exit=1
 defect_exit=1
---- repaired run ---
+--- near-miss sqrt(ndim) (expect FAIL) ---
+    compare("mean", candidate["mean"], reference["mean"])
+  File "/tests/grade.py", line 44, in compare
+    raise AssertionError(
+AssertionError: mean: got [0.49994597830913945, -0.9999690124295104, 2.0133620379490273] expected [0.5039257489284995, -0.993947277668943, 1.992645425669878] (max rel diff 1.040e-02)
+exit=1
+near_exit=1
+--- reference repair (expect PASS) ---
 checks: posterior-summary acceptance-fraction autocorrelation-time protocol-controls
 all 4 checks passed
 exit=0
 fixed_exit=0
 --- build tails ---
-#17 naming to docker.io/library/sle-emcee:defect done
-#17 unpacking to docker.io/library/sle-emcee:defect
-#17 unpacking to docker.io/library/sle-emcee:defect 0.4s done
-#17 DONE 2.5s
-#16 exporting manifest list sha256:fe683cca58bb2c6d8423a563c4672e5e648396abe4c087d7437d9398b07a0692 done
-#16 naming to docker.io/library/sle-emcee:fixed done
-#16 unpacking to docker.io/library/sle-emcee:fixed 0.0s done
-#16 DONE 0.1s
+#19 unpacking to docker.io/library/sle-emcee:defect
+#19 unpacking to docker.io/library/sle-emcee:defect 0.4s done
+#19 DONE 2.5s
+#18 naming to docker.io/library/sle-emcee:fixed done
+#18 unpacking to docker.io/library/sle-emcee:fixed 0.0s done
+#18 DONE 0.1s
