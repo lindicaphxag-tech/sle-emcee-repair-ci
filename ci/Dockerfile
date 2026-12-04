@@ -10,4 +10,4 @@ COPY patch_fix.py /tests/patch_fix.py
 ARG FIX=0
 RUN if [ "$FIX" = "1" ]; then python /tests/patch_fix.py /app/emcee; fi
 RUN mkdir -p /app/output /logs/verifier
-CMD ["sh", "-c", "python /tests/grade.py; echo exit=$?"]
+CMD ["sh", "-c", "python /tests/grade.py; rc=$?; echo exit=$rc; exit $rc"]
