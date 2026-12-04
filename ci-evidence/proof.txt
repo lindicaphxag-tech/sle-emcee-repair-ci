@@ -1,39 +1,28 @@
-commit: 46fa22b0160cc99da9cec84d01c1a82b8bf01660
+commit: a1e00e7547e21fe6ec181cd047c769ab0c6e176e
 job_status: failure
 emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc
 runner: Linux x86_64, python:3.11-slim + numpy 2.2.0
 --- defective run ---
-                ^^^^^^^^^^^^^^^^^
   File "/tests/grade.py", line 31, in run
     raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
-RuntimeError: probe failed for /tests/clean: Traceback (most recent call last):
+RuntimeError: probe failed for /app: Traceback (most recent call last):
   File "/tests/probe.py", line 60, in <module>
     main()
-  File "/tests/probe.py", line 28, in main
-    import emcee
-ModuleNotFoundError: No module named 'emcee'
+  File "/tests/probe.py", line 32, in main
+    sampler = emcee.EnsembleSampler(64, 3, log_prob, moves=emcee.moves.DEMove())
+              ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'emcee' has no attribute 'EnsembleSampler'
 
 exit=1
 defect_exit=1
 --- repaired run ---
-                ^^^^^^^^^^^^^^^^^
-  File "/tests/grade.py", line 31, in run
-    raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
-RuntimeError: probe failed for /tests/clean: Traceback (most recent call last):
-  File "/tests/probe.py", line 60, in <module>
-    main()
-  File "/tests/probe.py", line 28, in main
-    import emcee
-ModuleNotFoundError: No module named 'emcee'
-
-exit=1
-fixed_exit=1
+(missing)
 --- build tails ---
 #17 naming to docker.io/library/sle-emcee:defect done
 #17 unpacking to docker.io/library/sle-emcee:defect
-#17 unpacking to docker.io/library/sle-emcee:defect 0.7s done
-#17 DONE 3.3s
-#16 exporting manifest list sha256:ecba6a7ebc2ac4e70fffeb2d95a2e23ec76e8c65a221b1326774d7d9beb5175a done
-#16 naming to docker.io/library/sle-emcee:fixed done
-#16 unpacking to docker.io/library/sle-emcee:fixed 0.0s done
-#16 DONE 0.1s
+#17 unpacking to docker.io/library/sle-emcee:defect 0.5s done
+#17 DONE 3.2s
+  12 |     RUN mkdir -p /app/output /logs/verifier
+  13 |     CMD ["sh", "-c", "python /tests/grade.py; rc=$?; echo exit=$rc; exit $rc"]
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c if [ \"$FIX\" = \"1\" ]; then python /tests/patch_fix.py /app/emcee; fi" did not complete successfully: exit code: 1
