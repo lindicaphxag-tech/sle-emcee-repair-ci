@@ -23,14 +23,14 @@ jobs:
           find . -name __pycache__ -exec rm -rf {} + || true
       - name: assemble build context
         run: |
-          mkdir -p ctx/clean ctx/emcee
+          rm -rf ctx && mkdir -p ctx/clean
           cp ci/*.py ctx/
           cp -r src/src/emcee ctx/clean/emcee
-          cp -r src/src/emcee ctx/emcee/emcee
-          python ci/patch_inject.py ctx/emcee/emcee
+          cp -r src/src/emcee ctx/emcee
+          python ci/patch_inject.py ctx/emcee
           cp ci/Dockerfile ctx/Dockerfile
-          ls ctx/clean/emcee ctx/emcee/emcee | head
-          grep -n "self.g0 = 2.38" ctx/emcee/emcee/moves/de.py
+          test -f ctx/clean/emcee/__init__.py
+          grep -n "self.g0 = 2.38" ctx/emcee/moves/de.py
       - name: build defective image
         run: docker build -t sle-emcee:defect ctx > build_defect.log 2>&1 || { tail -25 build_defect.log; exit 1; }
       - name: grade defective (expect failure)
