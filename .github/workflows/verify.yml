@@ -31,29 +31,26 @@ jobs:
           cp ci/Dockerfile ctx/Dockerfile
           test -f ctx/clean/emcee/__init__.py
           grep -n "self.g0 = 2.38" ctx/emcee/moves/de.py
-      - name: build defective image
-        run: docker build -t sle-emcee:defect ctx > build_defect.log 2>&1 || { tail -25 build_defect.log; exit 1; }
-      - name: grade defective (expect failure)
+      - name: build three variants
+        run: |
+          docker build -t sle-emcee:defect ctx > build_defect.log 2>&1 || { tail -25 build_defect.log; exit 1; }
+          docker build -t sle-emcee:nearmiss --build-arg NEARMISS=1 ctx > build_near.log 2>&1 || { tail -25 build_near.log; exit 1; }
+          docker build -t sle-emcee:fixed --build-arg FIX=1 ctx > build_fixed.log 2>&1 || { tail -25 build_fixed.log; exit 1; }
+      - name: grade all three
         run: |
           set +e
-          docker run --rm sle-emcee:defect > defect.log 2>&1
-          echo "defect_exit=$?" >> defect.log
-          tail -3 defect.log
-      - name: build repaired image
-        run: docker build -t sle-emcee:fixed --build-arg FIX=1 ctx > build_fixed.log 2>&1 || { tail -25 build_fixed.log; exit 1; }
-      - name: grade repaired (expect pass)
-        run: |
-          set +e
-          docker run --rm sle-emcee:fixed > fixed.log 2>&1
-          echo "fixed_exit=$?" >> fixed.log
-          tail -3 fixed.log
-      - name: assert opposite verdicts
+          docker run --rm sle-emcee:defect > defect.log 2>&1; echo "defect_exit=$?" >> defect.log
+          docker run --rm sle-emcee:nearmiss > near.log 2>&1; echo "near_exit=$?" >> near.log
+          docker run --rm sle-emcee:fixed > fixed.log 2>&1; echo "fixed_exit=$?" >> fixed.log
+          tail -2 defect.log; tail -2 near.log; tail -2 fixed.log
+      - name: assert the three-way matrix
         run: |
           set -e
           grep -q "defect_exit=1" defect.log
+          grep -q "near_exit=1" near.log
           grep -q "fixed_exit=0" fixed.log
           grep -q "all 4 checks passed" fixed.log
-          echo "verdict pair confirmed"
+          echo "matrix confirmed: injected FAIL, near-miss FAIL, correct PASS"
       - name: record evidence
         if: always()
         run: |
@@ -63,13 +60,15 @@ jobs:
             echo "job_status: ${{ job.status }}"
             echo "emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc"
             echo "runner: $RUNNER_OS $(uname -m), python:3.11-slim + numpy 2.2.0"
-            echo "--- defective run ---"
-            tail -12 defect.log 2>/dev/null || echo "(missing)"
-            echo "--- repaired run ---"
-            tail -12 fixed.log 2>/dev/null || echo "(missing)"
+            echo "--- injected defect (expect FAIL) ---"
+            tail -6 defect.log 2>/dev/null || echo "(missing)"
+            echo "--- near-miss sqrt(ndim) (expect FAIL) ---"
+            tail -6 near.log 2>/dev/null || echo "(missing)"
+            echo "--- reference repair (expect PASS) ---"
+            tail -6 fixed.log 2>/dev/null || echo "(missing)"
             echo "--- build tails ---"
-            tail -4 build_defect.log 2>/dev/null || echo "(missing)"
-            tail -4 build_fixed.log 2>/dev/null || echo "(missing)"
+            tail -3 build_defect.log 2>/dev/null || echo "(missing)"
+            tail -3 build_fixed.log 2>/dev/null || echo "(missing)"
           } > ci-evidence/proof.txt
           cat ci-evidence/proof.txt
       - name: commit evidence
