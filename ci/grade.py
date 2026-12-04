@@ -23,10 +23,12 @@ ATOL = 1e-9
 def run(lib, tag):
     fd, path = tempfile.mkstemp(suffix=f"-{tag}.json")
     os.close(fd)
-    subprocess.run(
+    proc = subprocess.run(
         [sys.executable, PROBE, "--lib", lib, "--out", path],
-        check=True, capture_output=True,
+        capture_output=True, text=True,
     )
+    if proc.returncode != 0:
+        raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
     with open(path) as f:
         data = json.load(f)
     os.unlink(path)
