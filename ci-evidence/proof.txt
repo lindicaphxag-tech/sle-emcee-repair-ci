@@ -1,0 +1,11 @@
+commit: a20d5e8d241b20029ab5672d6318632fff099a84
+job_status: failure
+emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc
+runner: Linux x86_64, python:3.11-slim + numpy 2.2.0
+--- defective run ---
+(missing)
+--- repaired run ---
+(missing)
+--- build tails ---
+(missing)
+(missing)
