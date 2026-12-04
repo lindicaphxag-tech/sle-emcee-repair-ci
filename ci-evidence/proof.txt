@@ -1,28 +1,29 @@
-commit: a1e00e7547e21fe6ec181cd047c769ab0c6e176e
-job_status: failure
+commit: 0f898b5514aef71edd11fefb277cc29abbcad72a
+job_status: success
 emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc
 runner: Linux x86_64, python:3.11-slim + numpy 2.2.0
 --- defective run ---
-  File "/tests/grade.py", line 31, in run
-    raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
-RuntimeError: probe failed for /app: Traceback (most recent call last):
-  File "/tests/probe.py", line 60, in <module>
+Traceback (most recent call last):
+  File "/tests/grade.py", line 76, in <module>
     main()
-  File "/tests/probe.py", line 32, in main
-    sampler = emcee.EnsembleSampler(64, 3, log_prob, moves=emcee.moves.DEMove())
-              ^^^^^^^^^^^^^^^^^^^^^
-AttributeError: module 'emcee' has no attribute 'EnsembleSampler'
-
+  File "/tests/grade.py", line 54, in main
+    compare("mean", candidate["mean"], reference["mean"])
+  File "/tests/grade.py", line 44, in compare
+    raise AssertionError(
+AssertionError: mean: got [0.49361595062443997, -0.9937336968834206, 2.0059266088851366] expected [0.5039257489284995, -0.993947277668943, 1.992645425669878] (max rel diff 2.046e-02)
 exit=1
 defect_exit=1
 --- repaired run ---
-(missing)
+checks: posterior-summary acceptance-fraction autocorrelation-time protocol-controls
+all 4 checks passed
+exit=0
+fixed_exit=0
 --- build tails ---
 #17 naming to docker.io/library/sle-emcee:defect done
 #17 unpacking to docker.io/library/sle-emcee:defect
-#17 unpacking to docker.io/library/sle-emcee:defect 0.5s done
-#17 DONE 3.2s
-  12 |     RUN mkdir -p /app/output /logs/verifier
-  13 |     CMD ["sh", "-c", "python /tests/grade.py; rc=$?; echo exit=$rc; exit $rc"]
---------------------
-ERROR: failed to build: failed to solve: process "/bin/sh -c if [ \"$FIX\" = \"1\" ]; then python /tests/patch_fix.py /app/emcee; fi" did not complete successfully: exit code: 1
+#17 unpacking to docker.io/library/sle-emcee:defect 0.4s done
+#17 DONE 2.5s
+#16 exporting manifest list sha256:fe683cca58bb2c6d8423a563c4672e5e648396abe4c087d7437d9398b07a0692 done
+#16 naming to docker.io/library/sle-emcee:fixed done
+#16 unpacking to docker.io/library/sle-emcee:fixed 0.0s done
+#16 DONE 0.1s
