@@ -28,8 +28,9 @@ jobs:
           cp -r src/emcee ctx/emcee
           python ci/patch_inject.py ctx/emcee
           cp ci/Dockerfile ctx/Dockerfile
+          grep -n "self.g0 = 2.38" ctx/emcee/moves/de.py
       - name: build defective image
-        run: docker build -q -t sle-emcee:defect ctx
+        run: docker build -t sle-emcee:defect ctx > build_defect.log 2>&1 || { tail -25 build_defect.log; exit 1; }
       - name: grade defective (expect failure)
         run: |
           set +e
@@ -37,7 +38,7 @@ jobs:
           echo "defect_exit=$?" >> defect.log
           tail -3 defect.log
       - name: build repaired image
-        run: docker build -q -t sle-emcee:fixed --build-arg FIX=1 ctx
+        run: docker build -t sle-emcee:fixed --build-arg FIX=1 ctx > build_fixed.log 2>&1 || { tail -25 build_fixed.log; exit 1; }
       - name: grade repaired (expect pass)
         run: |
           set +e
@@ -52,22 +53,28 @@ jobs:
           grep -q "all 4 checks passed" fixed.log
           echo "verdict pair confirmed"
       - name: record evidence
+        if: always()
         run: |
           mkdir -p ci-evidence
           {
             echo "commit: $GITHUB_SHA"
+            echo "job_status: ${{ job.status }}"
             echo "emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc"
-            echo "runner: $RUNNER_OS $(uname -m), image python:3.11-slim + numpy 2.2.0"
-            echo "--- defective build ---"
-            cat defect.log
-            echo "--- repaired build ---"
-            cat fixed.log
-            echo "--- verdict: defective FAIL / repaired PASS confirmed ---"
+            echo "runner: $RUNNER_OS $(uname -m), python:3.11-slim + numpy 2.2.0"
+            echo "--- defective run ---"
+            tail -12 defect.log 2>/dev/null || echo "(missing)"
+            echo "--- repaired run ---"
+            tail -12 fixed.log 2>/dev/null || echo "(missing)"
+            echo "--- build tails ---"
+            tail -4 build_defect.log 2>/dev/null || echo "(missing)"
+            tail -4 build_fixed.log 2>/dev/null || echo "(missing)"
           } > ci-evidence/proof.txt
+          cat ci-evidence/proof.txt
       - name: commit evidence
+        if: always()
         run: |
           git config user.name "ci-evidence"
           git config user.email "ci@users.noreply.github.com"
           git add ci-evidence/proof.txt
-          git commit -m "ci: record emcee repair verification [skip ci]"
+          git commit -m "ci: record emcee repair verification [skip ci]" || exit 0
           git push origin HEAD:main
