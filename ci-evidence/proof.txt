@@ -1,39 +1,39 @@
-commit: 3f500d7dc917fcdd881b738aa86c650436d938e7
+commit: 46fa22b0160cc99da9cec84d01c1a82b8bf01660
 job_status: failure
 emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc
 runner: Linux x86_64, python:3.11-slim + numpy 2.2.0
 --- defective run ---
-  File "/tests/grade.py", line 74, in <module>
-    main()
-  File "/tests/grade.py", line 49, in main
-    reference = run(CLEAN, "ref")
                 ^^^^^^^^^^^^^^^^^
-  File "/tests/grade.py", line 26, in run
-    subprocess.run(
-  File "/usr/local/lib/python3.11/subprocess.py", line 571, in run
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/usr/local/bin/python', '/tests/probe.py', '--lib', '/tests/clean', '--out', '/tmp/tmpbvyjqyjt-ref.json']' returned non-zero exit status 1.
+  File "/tests/grade.py", line 31, in run
+    raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
+RuntimeError: probe failed for /tests/clean: Traceback (most recent call last):
+  File "/tests/probe.py", line 60, in <module>
+    main()
+  File "/tests/probe.py", line 28, in main
+    import emcee
+ModuleNotFoundError: No module named 'emcee'
+
 exit=1
 defect_exit=1
 --- repaired run ---
-  File "/tests/grade.py", line 74, in <module>
-    main()
-  File "/tests/grade.py", line 49, in main
-    reference = run(CLEAN, "ref")
                 ^^^^^^^^^^^^^^^^^
-  File "/tests/grade.py", line 26, in run
-    subprocess.run(
-  File "/usr/local/lib/python3.11/subprocess.py", line 571, in run
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['/usr/local/bin/python', '/tests/probe.py', '--lib', '/tests/clean', '--out', '/tmp/tmp7qs8hnhp-ref.json']' returned non-zero exit status 1.
+  File "/tests/grade.py", line 31, in run
+    raise RuntimeError(f"probe failed for {lib}: {proc.stderr[-900:]}")
+RuntimeError: probe failed for /tests/clean: Traceback (most recent call last):
+  File "/tests/probe.py", line 60, in <module>
+    main()
+  File "/tests/probe.py", line 28, in main
+    import emcee
+ModuleNotFoundError: No module named 'emcee'
+
 exit=1
 fixed_exit=1
 --- build tails ---
 #17 naming to docker.io/library/sle-emcee:defect done
 #17 unpacking to docker.io/library/sle-emcee:defect
-#17 unpacking to docker.io/library/sle-emcee:defect 0.6s done
+#17 unpacking to docker.io/library/sle-emcee:defect 0.7s done
 #17 DONE 3.3s
-#16 exporting manifest list sha256:c06d1d82cbc4e1c72c40301cb96055f02cc8f8f6bba7d81c05fc8f6af7168eeb done
+#16 exporting manifest list sha256:ecba6a7ebc2ac4e70fffeb2d95a2e23ec76e8c65a221b1326774d7d9beb5175a done
 #16 naming to docker.io/library/sle-emcee:fixed done
 #16 unpacking to docker.io/library/sle-emcee:fixed 0.0s done
 #16 DONE 0.1s
