@@ -1,0 +1,71 @@
+name: verify-emcee-repair-task
+on:
+  push:
+    paths-ignore: ["ci-evidence/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-grade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch pinned emcee
+        run: |
+          git clone -q https://github.com/dfm/emcee.git src
+          cd src && git checkout -q ff3dc94006167397e4ee2814fea9cb9532caeecc
+          printf '__version__ = "3.1.6"\n' > emcee/emcee_version.py
+          find . -name __pycache__ -exec rm -rf {} + || true
+      - name: assemble build context
+        run: |
+          mkdir -p ctx
+          cp ci/*.py ctx/
+          cp -r src/emcee ctx/clean
+          cp -r src/emcee ctx/emcee
+          python ci/patch_inject.py ctx/emcee
+          cp ci/Dockerfile ctx/Dockerfile
+      - name: build defective image
+        run: docker build -q -t sle-emcee:defect ctx
+      - name: grade defective (expect failure)
+        run: |
+          set +e
+          docker run --rm sle-emcee:defect > defect.log 2>&1
+          echo "defect_exit=$?" >> defect.log
+          tail -3 defect.log
+      - name: build repaired image
+        run: docker build -q -t sle-emcee:fixed --build-arg FIX=1 ctx
+      - name: grade repaired (expect pass)
+        run: |
+          set +e
+          docker run --rm sle-emcee:fixed > fixed.log 2>&1
+          echo "fixed_exit=$?" >> fixed.log
+          tail -3 fixed.log
+      - name: assert opposite verdicts
+        run: |
+          set -e
+          grep -q "defect_exit=1" defect.log
+          grep -q "fixed_exit=0" fixed.log
+          grep -q "all 4 checks passed" fixed.log
+          echo "verdict pair confirmed"
+      - name: record evidence
+        run: |
+          mkdir -p ci-evidence
+          {
+            echo "commit: $GITHUB_SHA"
+            echo "emcee pin: ff3dc94006167397e4ee2814fea9cb9532caeecc"
+            echo "runner: $RUNNER_OS $(uname -m), image python:3.11-slim + numpy 2.2.0"
+            echo "--- defective build ---"
+            cat defect.log
+            echo "--- repaired build ---"
+            cat fixed.log
+            echo "--- verdict: defective FAIL / repaired PASS confirmed ---"
+          } > ci-evidence/proof.txt
+      - name: commit evidence
+        run: |
+          git config user.name "ci-evidence"
+          git config user.email "ci@users.noreply.github.com"
+          git add ci-evidence/proof.txt
+          git commit -m "ci: record emcee repair verification [skip ci]"
+          git push
